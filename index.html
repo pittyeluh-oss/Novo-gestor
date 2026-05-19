@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUPER GESTOR BLINDADO</title>
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23050508'/><rect width='90' height='90' x='5' y='5' rx='18' fill='none' stroke='%2300ff41' stroke-width='2'/><path d='M35 70C35 70 40 75 50 75C62 75 68 66 68 59C68 49 56 46 50 44C42 41 34 39 34 29C34 19 44 14 54 14C63 14 68 18 68 18M65 30C65 30 60 25 50 25C38 25 32 34 32 41C32 51 44 54 50 56C58 59 66 61 66 71C66 81 56 86 46 86C37 86 32 82 32 82' fill='none' stroke='%2300ff41' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+
+    <style>
+        :root { 
+            --bg: #050508; 
+            --neon: #00ff41; 
+            --gold: #ffd700; 
+            --panel: #111424; 
+            --text: #ffffff;
+            --danger: #ff3333;
+            --whatsapp: #25d366;
+            --renew: #3a86ff;
+        }
+        
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; padding: 15px; }
+        
+        h2 { color: var(--neon); text-align: center; margin-bottom: 20px; font-weight: 800; letter-spacing: 1px; }
+        
+        .nav-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 20px; }
+        .nav-btns button { background: var(--panel); border: 1px solid var(--neon); color: var(--neon); padding: 12px; border-radius: 8px; cursor: pointer; font-weight: bold; text-transform: uppercase; font-size: 0.8rem; }
+        .nav-btns button.active-tab { background: var(--neon); color: black; box-shadow: 0 0 10px var(--neon); }
+        
+        .tab-content { display: none; background: var(--panel); padding: 20px; border-radius: 12px; border: 1px solid var(--gold); }
+        .active { display: block; }
+        
+        label { display: block; font-size: 0.8rem; color: var(--gold); margin-top: 10px; font-weight: bold; }
+        input { width: 100%; padding: 12px; margin-top: 4px; background: #000; border: 1px solid #333; color: white; border-radius: 6px; font-size: 0.95rem; }
+        
+        .btn-main { width: 100%; padding: 14px; background: var(--neon); color: black; border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 18px; text-transform: uppercase; }
+        
+        .vencidos-hoje-box { background: rgba(255, 51, 51, 0.15); border: 2px dashed var(--danger); padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .vencidos-hoje-box h4 { color: #ff5555; margin-bottom: 10px; font-size: 0.95rem; text-transform: uppercase; }
+        .lista-vencidos-hoje { display: flex; flex-direction: column; gap: 6px; }
+        .item-vencido-hoje { background: #000; padding: 10px 12px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid var(--danger); }
+        .btn-container-hoje { display: flex; gap: 4px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th { color: var(--gold); border-bottom: 2px solid var(--gold); padding: 10px; font-size: 0.85rem; text-transform: uppercase; }
+        td { padding: 12px 8px; border-bottom: 1px solid #222; text-align: center; font-size: 0.9rem; }
+        
+        .nome-link { color: #3a86ff; text-decoration: underline; cursor: pointer; font-weight: bold; display: block; text-align: left; }
+        
+        .venc-alerta { color: var(--danger); font-weight: bold; }
+        .venc-ok { color: #888; }
+        
+        .actions-wrapper { display: flex; gap: 4px; justify-content: center; }
+        .btn-action { padding: 8px 10px; border-radius: 6px; font-size: 13px; background: #000; border: 1px solid #444; color: white; cursor: pointer; }
+        .btn-edit { border-color: var(--gold); color: var(--gold); }
+        .btn-del { border-color: var(--danger); color: var(--danger); }
+        .btn-zap { border-color: var(--whatsapp); color: var(--whatsapp); font-weight: bold; }
+        .btn-renew { border-color: var(--renew); color: var(--renew); font-weight: bold; }
+        
+        .grid-financeiro { display: grid; grid-template-columns: 1fr; gap: 15px; }
+        .fin-card { background: #000; border: 1px solid #222; padding: 15px; border-radius: 8px; text-align: center; }
+        .fin-card h4 { font-size: 0.8rem; color: #888; text-transform: uppercase; }
+        .fin-card p { font-size: 1.6rem; font-weight: bold; margin-top: 5px; }
+        
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 1000; justify-content: center; align-items: center; padding: 15px; }
+        .modal-content { background: var(--panel); border: 2px solid var(--gold); width: 100%; max-width: 500px; padding: 20px; border-radius: 12px; }
+        .info-group { margin-bottom: 12px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 6px; border-left: 3px solid var(--neon); text-align: left; }
+        .info-group span { display: block; font-size: 0.75rem; color: var(--gold); }
+    </style>
+</head>
+<body>
+
+    <h2>SUPER GESTOR</h2>
+
+    <div class="nav-btns">
+        <button id="tab-btn-cadastrar" onclick="showTab('cadastrar')" class="active-tab">➕ Novo</button>
+        <button id="tab-btn-clientes" onclick="showTab('clientes')">👥 Lista</button>
+        <button id="tab-btn-financeiro" onclick="showTab('financeiro')">💰 Caixa</button>
+    </div>
+
+    <!-- ABA CADASTRO -->
+    <div id="cadastrar" class="tab-content active">
+        <h3 id="form-title" style="color: var(--neon);">Cadastrar Novo Cliente</h3>
+        <input type="hidden" id="edit-id">
+        
+        <label>Nome do Cliente</label>
+        <input type="text" id="nome" placeholder="Ex: João Silva">
+        
+        <label>WhatsApp (Apenas números com DDD)</label>
+        <input type="text" id="zap" placeholder="Ex: 81999998888">
+        
+        <label>Dia do Vencimento</label>
+        <input type="number" id="vencimento" min="1" max="31" placeholder="Ex: 10">
+        
+        <label>Aplicativo</label>
+        <input type="text" id="app" placeholder="Ex: XCIPTV">
+        
+        <label>Servidor</label>
+        <input type="text" id="servidor" placeholder="Ex: Lokicine">
+        
+        <label>MAC / Código / Usuário</label>
+        <input type="text" id="mac" placeholder="Ex: 00:1a:79:xx:xx:xx">
+        
+        <label>Preço de Custo</label>
+        <input type="number" id="v_pago" step="0.01" placeholder="Ex: 10.00">
+        
+        <label>Preço de Venda</label>
+        <input type="number" id="v_cliente" step="0.01" placeholder="Ex: 30.00">
+        
+        <button id="btn-submit" onclick="salvarCliente()" class="btn-main">SALVAR CLIENTE</button>
+        <button id="btn-cancel-edit" onclick="cancelarEdicao()" class="btn-main" style="background:#555; color:#fff; display:none; margin-top:8px;">CANCELAR</button>
+    </div>
+
+    <!-- ABA LISTA -->
+    <div id="clientes" class="tab-content">
+        <div id="blocoVencidosHoje" class="vencidos-hoje-box" style="display: none;">
+            <h4>🔥 VENCENDO HOJE</h4>
+            <div id="listaVencidosHoje" class="lista-vencidos-hoje"></div>
+        </div>
+
+        <h3>Clientes (Por Vencimento)</h3>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th style="text-align: left;">Nome</th>
+                        <th>Venc.</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaCorpo"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ABA FINANCEIRO -->
+    <div id="financeiro" class="tab-content">
+        <h3>Resumo Financeiro</h3><br>
+        <div class="grid-financeiro">
+            <div class="fin-card">
+                <h4>Faturamento (Entrada)</h4>
+                <p style="color: #3a86ff;">R$ <span id="resumo_entrada">0.00</span></p>
+            </div>
+            <div class="fin-card">
+                <h4>Custos (Saída)</h4>
+                <p style="color: var(--danger);">R$ <span id="resumo_saida">0.00</span></p>
+            </div>
+            <div class="fin-card" style="border-color: var(--neon);">
+                <h4>Lucro Real</h4>
+                <p style="color: var(--neon);">R$ <span id="resumo_lucro">0.00</span></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETALHES -->
+    <div id="modal-detalhes" class="modal">
+        <div class="modal-content">
+            <h3 id="modal-nome-titulo" style="color:var(--gold); margin-bottom:15px;">Detalhes</h3>
+            <div id="modal-info-body"></div>
+            <button class="btn-main" onclick="fecharModal()" style="background:#3a86ff; color:#fff;">FECHAR</button>
+        </div>
+    </div>
+
+    <script>
+        // Trava de segurança contra cache corrompido
+        if (window.location.search.includes('clear=true')) {
+            localStorage.removeItem('lokicine_db');
+            window.history.replaceState({}, document.title, window.location.pathname);
+        }
+
+        let clientes = [];
+        try {
+            clientes = JSON.parse(localStorage.getItem('lokicine_db')) || [];
+        } catch(e) {
+            clientes = [];
+        }
+
+        function showTab(id) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btns button').forEach(b => b.classList.remove('active-tab'));
+            document.getElementById(id).classList.add('active');
+            document.getElementById(`tab-btn-${id}`).classList.add('active-tab');
+            if(id === 'clientes') renderizarLista();
+            if(id === 'financeiro') calcularFinanceiro();
+        }
+
+        function ordenarClientes() {
+            clientes.sort((a, b) => parseInt(a.vencimento) - parseInt(b.vencimento));
+        }
+
+        function salvarCliente() {
+            const idEdicao = document.getElementById('edit-id').value;
+            let rawZap = document.getElementById('zap').value;
+            let numZap = rawZap ? rawZap.replace(/\D/g, '') : '';
+
+            const dadosCliente = {
+                id: idEdicao ? parseInt(idEdicao) : Date.now(),
+                nome: document.getElementById('nome').value || 'Sem Nome',
+                zap: numZap || 'Não informado',
+                vencimento: parseInt(document.getElementById('vencimento').value) || 1,
+                app: document.getElementById('app').value || 'Não informado',
+                serv: document.getElementById('servidor').value || 'Não informado',
+                mac: document.getElementById('mac').value || 'Não informado',
+                pago: parseFloat(document.getElementById('v_pago').value) || 0,
+                venda: parseFloat(document.getElementById('v_cliente').value) || 0,
+                mesPago: idEdicao ? (clientes.find(c => c.id === parseInt(idEdicao))?.mesPago || false) : false
+            };
+
+            if (idEdicao) {
+                clientes = clientes.map(c => c.id === dadosCliente.id ? dadosCliente : c);
+            } else {
+                clientes.push(dadosCliente);
+            }
+
+            atualizarBanco();
+            cancelarEdicao();
+            showTab('clientes');
+        }
+
+        function atualizarBanco() {
+            ordenarClientes();
+            localStorage.setItem('lokicine_db', JSON.stringify(clientes));
+        }
+
+        function renovarMesCliente(id) {
+            const cliente = clientes.find(c => c.id === id);
+            if (!cliente) return;
+            
+            if(confirm(`Confirmar pagamento e enviar mensagem de renovação para ${cliente.nome}?`)) {
+                cliente.mesPago = true;
+                atualizarBanco();
+                renderizarLista();
+                
+                if (cliente.zap && cliente.zap !== 'Não informado') {
+                    const msgRenovacao = `Obrigado pelo pagamento, *${cliente.nome}*! 😊🚀\n\nSua assinatura foi renovada com sucesso. Obrigado pela preferência! 🙏🍿`;
+                    window.open("https://api.whatsapp.com/send?phone=55" + cliente.zap + "&text=" + encodeURIComponent(msgRenovacao), '_blank');
+                }
+            }
+        }
+
+        function renderizarLista() {
+            ordenarClientes();
+            const corpo = document.getElementById('tabelaCorpo');
+            const blocoVencidos = document.getElementById('blocoVencidosHoje');
+            const listaVencidos = document.getElementById('listaVencidosHoje');
+            
+            corpo.innerHTML = "";
+            listaVencidos.innerHTML = "";
+            
+            if(clientes.length === 0) {
+                blocoVencidos.style.display = 'none';
+                corpo.innerHTML = `<tr><td colspan="3" style="color:#666; padding:20px;">Nenhum cliente na lista.</td></tr>`;
+                return;
+            }
+
+            const hoje = new Date().getDate();
+            let qtdVencidosHoje = 0;
+
+            clientes.forEach((c) => {
+                let classeVenc = "venc-ok";
+                let avisoVenc = "Dia " + c.vencimento;
+                
+                if (c.mesPago === true) {
+                    classeVenc = "venc-ok";
+                    avisoVenc = "✅ Dia " + c.vencimento;
+                } else if (parseInt(c.vencimento) === hoje) {
+                    classeVenc = "venc-alerta";
+                    avisoVenc = "🔥 HOJE";
+                    qtdVencidosHoje++;
+                    
+                    listaVencidos.innerHTML += `
+                        <div class="item-vencido-hoje" style="margin-bottom:5px;">
+                            <span><strong>${c.nome}</strong></span>
+                            <div class="btn-container-hoje">
+                                <button class="btn-action btn-zap" onclick="enviarCobranca(${c.id})">💬 Cobrar</button>
+                                <button class="btn-action btn-renew" onclick="renovarMesCliente(${c.id})">🔄 Renovar</button>
+                            </div>
+                        </div>
+                    `;
+                } else if (parseInt(c.vencimento) < hoje) {
+                    classeVenc = "venc-alerta";
+                    avisoVenc = "⚠️ Dia " + c.vencimento;
+                }
+
+                corpo.innerHTML += `<tr>
+                    <td><span class="nome-link" onclick="verDetalhes(${c.id})">${c.nome}</span></td>
+                    <td class="${classeVenc}">${avisoVenc}</td>
+                    <td>
+                        <div class="actions-wrapper">
+                            <button class="btn-action btn-zap" onclick="enviarCobranca(${c.id})">💬 Cobrar</button>
+                            <button class="btn-action btn-renew" onclick="renovarMesCliente(${c.id})">🔄</button>
+                            <button class="btn-action btn-edit" onclick="prepararEdicao(${c.id})">✏️</button>
+                            <button class="btn-action btn-del" onclick="excluir(${c.id})">🗑️</button>
+                        </div>
+                    </td>
+                </tr>`;
+            });
+
+            blocoVencidos.style.display = qtdVencidosHoje > 0 ? 'block' : 'none';
+        }
+
+        function enviarCobranca(id) {
+            const c = clientes.find(x => x.id === id);
+            if (!c || c.zap === 'Não informado') {
+                alert("Sem WhatsApp válido.");
+                return;
+            }
+            
+            c.mesPago = false; 
+            atualizarBanco();
+            
+            const msg = `Olá *${c.nome}*, tudo bem? 👋\n\n💰 Valor: *R$ ${c.venda.toFixed(2)}*\n📅 Vencimento: *Dia ${c.vencimento}*\n\n📌 *PIX PARA RENOVAÇÃO:*\n🏦 Banco: *Nubank* 💜\n🔑 Chave Celular: *81993000463* 📱\n👤 Nome: *Jhonattan Monteiro* 👤\n\nApós realizar o pagamento, envie o comprovante por aqui. Muito obrigado! 🙏`;
+            window.open("https://api.whatsapp.com/send?phone=55" + c.zap + "&text=" + encodeURIComponent(msg), '_blank');
+        }
+
+        function verDetalhes(id) {
+            const cliente = clientes.find(c => c.id === id);
+            if(!cliente) return;
+            document.getElementById('modal-nome-titulo').innerText = cliente.nome;
+            document.getElementById('modal-info-body').innerHTML = `
+                <div class="info-group"><span>WhatsApp</span><p>${cliente.zap}</p></div>
+                <div class="info-group"><span>Vencimento</span><p>Dia ${cliente.vencimento}</p></div>
+                <div class="info-group"><span>App</span><p>${cliente.app}</p></div>
+                <div class="info-group"><span>Servidor</span><p>${cliente.serv}</p></div>
+                <div class="info-group"><span>MAC/User</span><p>${cliente.mac}</p></div>
+                <div class="info-group"><span>Custo</span><p>R$ ${cliente.pago.toFixed(2)}</p></div>
+                <div class="info-group"><span>Venda</span><p>R$ ${cliente.venda.toFixed(2)}</p></div>
+            `;
+            document.getElementById('modal-detalhes').style.display = 'flex';
+        }
+
+        function fecharModal() { document.getElementById('modal-detalhes').style.display = 'none'; }
+
+        function prepararEdicao(id) {
+            const cliente = clientes.find(c => c.id === id);
+            if(!cliente) return;
+            document.getElementById('edit-id').value = cliente.id;
+            document.getElementById('nome').value = cliente.nome;
+            document.getElementById('zap').value = cliente.zap === 'Não informado' ? '' : cliente.zap;
+            document.getElementById('vencimento').value = cliente.vencimento;
+            document.getElementById('app').value = cliente.app;
+            document.getElementById('servidor').value = cliente.serv;
+            document.getElementById('mac').value = cliente.mac;
+            document.getElementById('v_pago').value = cliente.pago;
+            document.getElementById('v_cliente').value = cliente.venda;
+            document.getElementById('form-title').innerText = "✏️ Editar";
+            document.getElementById('btn-submit').innerText = "SALVAR ALTERAÇÕES";
+            document.getElementById('btn-cancel-edit').style.display = "block";
+            showTab('cadastrar');
+        }
+
+        function cancelarEdicao() {
+            document.getElementById('edit-id').value = "";
+            document.getElementById('nome').value = "";
+            document.getElementById('zap').value = "";
+            document.getElementById('vencimento').value = "";
+            document.getElementById('app').value = "";
+            document.getElementById('servidor').value = "";
+            document.getElementById('mac').value = "";
+            document.getElementById('v_pago').value = "";
+            document.getElementById('v_cliente').value = "";
+            document.getElementById('form-title').innerText = "➕ Cadastrar";
+            document.getElementById('btn-submit').innerText = "SALVAR CLIENTE";
+            document.getElementById('btn-cancel-edit').style.display = "none";
+        }
+
+        function excluir(id) {
+            if(confirm("Excluir cliente?")) {
+                clientes = clientes.filter(c => c.id !== id);
+                atualizarBanco();
+                renderizarLista();
+            }
+        }
+
+        function calcularFinanceiro() {
+            let ent = 0, sai = 0;
+            clientes.forEach(c => { ent += c.venda; sai += c.pago; });
+            document.getElementById('resumo_entrada').innerText = ent.toFixed(2);
+            document.getElementById('resumo_saida').innerText = sai.toFixed(2);
+            document.getElementById('resumo_lucro').innerText = (ent - sai).toFixed(2);
+        }
+
+        // Auto inicialização limpa
+        setTimeout(() => { showTab('cadastrar'); }, 100);
+    </script>
+</body>
+</html>
